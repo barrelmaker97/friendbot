@@ -6,7 +6,7 @@ import pathlib
 import hashlib
 import markovify
 from zipfile import ZipFile
-from multiprocessing import Process
+from multiprocessing import get_context
 from collections import defaultdict
 
 regex = re.compile(r'<(?:[^"\\]|\\.)*>', re.IGNORECASE)
@@ -97,7 +97,7 @@ def generate_corpus(users, channels, userID, channel, messages):
 
 def get_sentence(user, channel, cache):
     sentence_name = f"{user}:{channel}:sentence"
-    cache_process = Process(target=cache_sentence, args=(user, channel, cache))
+    cache_process = get_context("fork").Process(target=cache_sentence, args=(user, channel, cache))
     if raw_sentence := cache.rpop(sentence_name):
         try:
             sentence = raw_sentence.decode("utf-8")
